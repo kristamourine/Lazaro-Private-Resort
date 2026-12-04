@@ -1,0 +1,57 @@
+# Render Blueprint for Lazaro Private Resort
+# Free plan + HTTPS email (Resend) so booking emails still work on Render Free.
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: lazaro-private-resort
+    runtime: python
+    plan: free
+    region: singapore          # closest Render region to the Philippines; cannot be changed later
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 --access-logfile -
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SECRET_KEY
+        generateValue: true    # Render generates a strong random Flask secret
+      - key: EMAIL_PROVIDER
+        value: resend          # SMTP ports 465/587 are blocked on Render Free
+      - key: RESEND_API_KEY
+        sync: false            # you paste this in the Render dashboard
+      - key: RESEND_FROM
+        sync: false            # verified Resend sender; resort copies go to lazaroprivresort@gmail.com
+      - key: MAIL_FROM_NAME
+        value: Lazaro Private Resort
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: PREFERRED_URL_SCHEME
+        value: https
+      - key: IDENTITY_DEMO_MODE
+        value: "0"
+      - key: PENDING_HOLD_HOURS
+        value: "24"
+
+# ---------------------------------------------------------------------------
+# PRODUCTION NOTE (important): the Free plan has an ephemeral filesystem.
+# Bookings, uploads and the SQLite DB are wiped on every redeploy/spin-down.
+# For a real resort, upgrade to a paid plan and add a persistent disk:
+#
+#   plan: 0.5c-512mb           # $7/mo; smallest plan that supports disks
+#   disk:
+#     name: lazaro-data
+#     mountPath: /opt/render/project/src/data
+#     sizeGB: 1
+#
+# and add this env var:
+#
+#   - key: LAZARO_DB
+#     value: /opt/render/project/src/data/lazaro_resort.db
+#
+# Uploaded photos live in static/uploads/ and need a second disk mounted at
+# /opt/render/project/src/static/uploads (or move uploads under the data dir).
+# See DEPLOY_RENDER.md for the full walkthrough.
+# ---------------------------------------------------------------------------

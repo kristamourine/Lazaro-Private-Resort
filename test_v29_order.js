@@ -1,0 +1,10 @@
+const fs=require('fs'),assert=require('assert');
+const source=fs.readFileSync('static/identity.js','utf8');
+const fn=source.slice(source.indexOf('  async function ocrImage('),source.indexOf('  function manualAvailable('));
+let fieldRegions={},fieldCanvas, calls=[],active=0;
+const $=()=>({textContent:''}), updateScanProgress=()=>{}, resizedCanvas=()=>({width:100,height:60}), rotateCanvas=x=>x, remaining=d=>d-Date.now(), withTimeout=p=>p, resetOcrWorker=()=>{}, ocrDiagnostic=()=>'', agreement=a=>a&&a.length>=2;
+const getOcrWorker=async()=>({setParameters:async()=>{}});
+const discover=async()=>{for(const k of ['last_name','given_name','address'])fieldRegions[k]={rect:k};return 'general';};
+const cropVariant=(c,r)=>r;
+const recognizeBound=async(w,image)=>{assert.equal(active++,0);await Promise.resolve();active--;if(typeof image==='string')calls.push(image);return {data:{text:'TEST'}};};
+(async()=>{const scan=eval('('+fn.trim()+')');await scan({},null,Date.now()+120000);assert.deepStrictEqual(calls,['last_name','last_name','given_name','given_name','address','address']);console.log('Sequential field order and no overlapping recognition: PASS');})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,39 @@
+# Secrets and local configuration
+.env
+instance/secret_key
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local backups and generated archives
+backups/
+*.zip
+
+# Live application database (contains guest data and password hashes)
+*.db
+
+# Runtime logs from the Tailscale startup helper
+logs/
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Duplicate upload from the original workspace
+lazaro-private-resort/
+
+# Private uploads and runtime output
+payment_uploads/
+identity_uploads/
+*.log
+.freebuff/
+.pytest_cache/
